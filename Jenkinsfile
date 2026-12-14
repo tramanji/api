@@ -80,7 +80,7 @@ stage('Deploy to Kubernetes') {
         stage('Verify Deployment') {
             steps {
                 powershell '''
-                    kubectl rollout status deployment/fastapi --timeout=180s
+                    kubectl rollout status deployment/fastapi-deployment --timeout=180s
 
                     if ($LASTEXITCODE -ne 0) {
                         throw "Deployment rollout failed"
