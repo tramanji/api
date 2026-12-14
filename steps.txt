@@ -1,0 +1,28 @@
+1. wsl --install
+2.docker desktop 
+   -Select Create cluster.
+   Choose kubeadm for a simple single-node cluster.
+3.jennkins jar
+  -install jdk25
+   -Step 1: Find Docker executable path
+       run cmd - where.exe docker
+   -Step 2: create file start-jenkins.ps1 with below content and run this file [update paths and add jar also ths path]
+       
+$env:JENKINS_HOME = "C:\DevOps\jenkins-home"
+
+$env:PATH = $env:PATH +
+    ";C:\Program Files\Docker\Docker\resources\bin"
+
+# Add Git to PATH if needed
+$env:PATH = $env:PATH +
+    ";C:\Program Files\Git\cmd"
+
+# Start Jenkins WAR
+Set-Location C:\DevOps
+
+java -jar .\jenkins.war --httpPort=8080
+ 
+Step 3: run cmd tp start jenkins server-   powershell -ExecutionPolicy Bypass -File C:\DevOps\start-jenkins.ps1
+
+
+4.powershell pluggin in jenkinss
