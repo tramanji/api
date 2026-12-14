@@ -43,32 +43,39 @@ pipeline {
             }
         }
 
-        stage('Deploy to Kubernetes') {
-            steps {
-                powershell '''
-                    $image = "$env:IMAGE`:$env:BUILD_NUMBER"
+stage('Deploy to Kubernetes') {
+    steps {
+        powershell '''
+            $image = "$env:IMAGE`:$env:BUILD_NUMBER"
 
-                    $yaml = Get-Content "k8s/deployment.yaml" -Raw
-                    $yaml = $yaml.Replace("__IMAGE__", $image)
+            $yaml = Get-Content "k8s/deployment.yaml" -Raw
 
-                    [System.IO.File]::WriteAllText(
-                        "$env:WORKSPACE\deployment-rendered.yaml",
-                        $yaml,
-                        [System.Text.UTF8Encoding]::new($false)
-                    )
+            $yaml = $yaml.Replace("__IMAGE__", $image)
 
-                    kubectl apply -f deployment-rendered.yaml
-                    if ($LASTEXITCODE -ne 0) {
-                        throw "Deployment failed"
-                    }
+            $manifestPath = Join-Path `
+                $env:WORKSPACE `
+                "deployment-rendered.yaml"
 
-                    kubectl apply -f k8s/service.yaml
-                    if ($LASTEXITCODE -ne 0) {
-                        throw "Service creation failed"
-                    }
-                '''
+            [System.IO.File]::WriteAllText(
+                $manifestPath,
+                $yaml,
+                (New-Object System.Text.UTF8Encoding($false))
+            )
+
+            kubectl apply -f $manifestPath
+
+            if ($LASTEXITCODE -ne 0) {
+                throw "Deployment failed"
             }
-        }
+
+            kubectl apply -f k8s/service.yaml
+
+            if ($LASTEXITCODE -ne 0) {
+                throw "Service creation failed"
+            }
+        '''
+    }
+}
 
         stage('Verify Deployment') {
             steps {
