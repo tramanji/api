@@ -25,4 +25,4 @@ java -jar .\jenkins.war --httpPort=8080
 Step 3: run cmd tp start jenkins server-   powershell -ExecutionPolicy Bypass -File C:\DevOps\start-jenkins.ps1
 
 
-4.powershell pluggin in jenkinss
+4.powershell pluggin in jenkins
